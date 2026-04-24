@@ -14,6 +14,9 @@ import cloudinary
 import cloudinary.uploader
 import tempfile
 from dotenv import load_dotenv
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import letter
 
 # Load environment variables from .env file
 load_dotenv()
@@ -47,8 +50,8 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 class_names = ['COVID-19','NORMAL', 'PNEUMONIA']
 
 # Hard-coded admin credentials (you can move these to env vars too)
-ADMIN_USERNAME = os.getenv('ADMIN_USERNAME', 'kit')
-ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'aiml')
+ADMIN_USERNAME = os.getenv('ADMIN_USERNAME', 'admin_parth3711')
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'parth@3711')
 
 # Render PostgreSQL Database Configuration
 DB_HOST = os.getenv('DB_HOST')
@@ -202,6 +205,137 @@ def get_predictions():
                 pass  # Pool might be closed
     return predictions
 
+
+def generate_pdf_report(name, age, gender, prediction, disease_name, confidence, image_url):
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import inch
+    import datetime
+    import os
+
+    # Create folder
+    report_folder = "static/reports"
+    os.makedirs(report_folder, exist_ok=True)
+    file_path = f"static/reports/{name.replace(' ', '_')}_report.pdf"
+
+    doc = SimpleDocTemplate(file_path)
+    styles = getSampleStyleSheet()
+    story = []
+
+    # ---------------- HEADER ----------------
+    story.append(Paragraph("<b><font size=18>🏥 Lungs Disease Predict</font></b>", styles["Title"]))
+    story.append(Paragraph("AI Medical Diagnostic Report", styles["Normal"]))
+    story.append(Spacer(1, 10))
+
+    story.append(Paragraph(f"Date: {datetime.datetime.now().strftime('%d-%m-%Y %H:%M')}", styles["Normal"]))
+    story.append(Spacer(1, 15))
+
+    # ---------------- PATIENT TABLE ----------------
+    patient_data = [
+        ["Name", name],
+        ["Age", age],
+        ["Gender", gender]
+    ]
+
+    table = Table(patient_data, colWidths=[2*inch, 4*inch])
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0,0), (-1,0), colors.lightgrey),
+        ("GRID", (0,0), (-1,-1), 1, colors.black),
+        ("FONTNAME", (0,0), (-1,-1), "Helvetica-Bold"),
+    ]))
+
+    story.append(Paragraph("<b>👤 Patient Information</b>", styles["Heading2"]))
+    story.append(table)
+    story.append(Spacer(1, 15))
+
+    # ---------------- SEVERITY ----------------
+    conf_value = float(confidence.replace('%', ''))
+
+    if conf_value > 85:
+        severity = "High"
+    elif conf_value > 60:
+        severity = "Medium"
+    else:
+        severity = "Low"
+
+    # ---------------- DYNAMIC CONTENT ----------------
+    if disease_name == "COVID-19":
+        summary = f"High likelihood of COVID-19 detected ({confidence})"
+        findings = ["Ground-glass opacities detected", "Viral infection pattern"]
+        doctor = ["RT-PCR test", "Monitor oxygen", "Consult doctor"]
+        followups = ["Daily temperature", "Monitor breathing"]
+        precautions = ["Isolation", "Mask", "Avoid contact"]
+        home = ["Hydration", "Rest", "Nutrition"]
+        risk = "High risk"
+
+    elif disease_name == "PNEUMONIA":
+        summary = f"High likelihood of Pneumonia detected ({confidence})"
+        findings = ["Lung inflammation", "Respiratory infection"]
+        doctor = ["CT Scan", "CBC test", "Consult doctor"]
+        followups = ["Monitor temp", "Check oxygen"]
+        precautions = ["Avoid cold", "Hygiene", "Rest"]
+        home = ["Warm fluids", "Steam", "Diet"]
+        risk = "High risk"
+
+    else:
+        summary = f"No abnormality detected ({confidence})"
+        findings = ["No abnormalities"]
+        doctor = ["No immediate action", "Healthy lifestyle"]
+        followups = ["Routine check-up", "Monitor symptoms"]
+        precautions = ["Avoid smoking", "Use mask"]
+        home = ["Balanced diet", "Exercise"]
+        risk = "Low risk"
+
+    # ---------------- DIAGNOSIS TABLE ----------------
+    diagnosis_data = [
+        ["Disease", disease_name],
+        ["Confidence", confidence],
+        ["Severity", severity]
+    ]
+
+    diag_table = Table(diagnosis_data, colWidths=[2*inch, 4*inch])
+    diag_table.setStyle(TableStyle([
+        ("GRID", (0,0), (-1,-1), 1, colors.black),
+        ("BACKGROUND", (0,0), (-1,0), colors.lightgrey)
+    ]))
+
+    story.append(Paragraph("<b>🩺 Diagnosis Details</b>", styles["Heading2"]))
+    story.append(diag_table)
+    story.append(Spacer(1, 15))
+
+    # ---------------- FUNCTION FOR SECTIONS ----------------
+    def add_section(title, items):
+        story.append(Paragraph(f"<b>{title}</b>", styles["Heading3"]))
+        for i in items:
+            story.append(Paragraph(f"• {i}", styles["Normal"]))
+        story.append(Spacer(1, 10))
+
+    story.append(Paragraph("<b>🔷 Summary</b>", styles["Heading3"]))
+    story.append(Paragraph(summary, styles["Normal"]))
+    story.append(Spacer(1, 10))
+
+    add_section("🔍 Findings", findings)
+    add_section("👨‍⚕️ Doctor Suggestions", doctor)
+    add_section("📋 Follow-ups", followups)
+    add_section("⚠️ Precautions", precautions)
+    add_section("🏠 Home Care", home)
+
+    # ---------------- RISK ----------------
+    story.append(Paragraph("<b>📊 Risk Level</b>", styles["Heading3"]))
+    story.append(Paragraph(risk, styles["Normal"]))
+    story.append(Spacer(1, 10))
+
+    # ---------------- DISCLAIMER ----------------
+    story.append(Paragraph("<b>⚠️ Disclaimer</b>", styles["Heading3"]))
+    story.append(Paragraph(
+        "This is an AI-generated report. Please consult a doctor for confirmation.",
+        styles["Normal"]
+    ))
+
+    doc.build(story)
+
+    return file_path
 # Routes
 @app.route('/')
 def index():
@@ -333,14 +467,28 @@ def process_image():
             
             flash(f'Prediction completed! Result: {prediction_result} ({disease_name})', 'success')
             
+            # return render_template('prediction.html', 
+            #                     name=name, 
+            #                     age=age, 
+            #                     gender=gender, 
+            #                     image_url=cloudinary_url, 
+            #                     prediction=prediction_result, 
+            #                     disease_name=disease_name,
+            #                     confidence=confidence_str)
+            report_path = generate_pdf_report(
+            name, age, gender, prediction_result,
+            disease_name, confidence_str, cloudinary_url
+)
+
             return render_template('prediction.html', 
-                                name=name, 
-                                age=age, 
-                                gender=gender, 
-                                image_url=cloudinary_url, 
-                                prediction=prediction_result, 
-                                disease_name=disease_name,
-                                confidence=confidence_str)
+                    name=name, 
+                    age=age, 
+                    gender=gender, 
+                    image_url=cloudinary_url, 
+                    prediction=prediction_result, 
+                    disease_name=disease_name,
+                    confidence=confidence_str,
+                    report_path=report_path)
                                 
         except Exception as e:
             # Clean up temporary file in case of error

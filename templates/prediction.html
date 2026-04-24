@@ -1,128 +1,236 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Prediction Results - LungPredict</title>
+
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css"/>
+
     <style>
         body {
-            font-family: 'Poppins', sans-serif;
-            background: url('/static/img1.jpg') no-repeat center center/cover;
+            font-family: "Poppins", sans-serif;
+            background: url("/static/img1.jpg") no-repeat center center/cover;
             min-height: 100vh;
             color: white;
-            overflow-x: hidden;
             position: relative;
         }
-        
+
         body::before {
-            content: '';
+            content: "";
             position: absolute;
-            top: 0;
-            left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.7) 100%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.8));
             z-index: 0;
         }
-        
+
         .main-content {
             position: relative;
             z-index: 2;
-            padding-top: 5vh;
         }
-        
+
         .prediction-card {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255,255,255,0.15);
             backdrop-filter: blur(10px);
             border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 25px;
         }
-        
-        .result-badge {
-            font-size: 1.2rem;
-            padding: 10px 20px;
-        }
-        
+
         .confidence-bar {
-            height: 24px;
-            border-radius: 12px;
-            background-color: rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-            margin-top: 15px;
+            height: 20px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
         }
-        
+
         .confidence-progress {
             height: 100%;
-            background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+        }
+
+        .section-title {
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            margin-top: 20px;
         }
     </style>
 </head>
+
 <body>
-    <div class="container main-content d-flex justify-content-center align-items-center min-vh-100">
-        <div class="row w-100 justify-content-center">
-            <div class="col-md-8">
-                <div class="prediction-card p-5 text-center">
-                    <h2 class="mb-4">Prediction Results</h2>
-                    
-                    <div class="row mb-4">
-                        <div class="col-md-6">
-                            <h4>Patient Details</h4>
-                            <p><strong>Name:</strong> {{ name }}</p>
-                            <p><strong>Age:</strong> {{ age }}</p>
-                            <p><strong>Gender:</strong> {{ gender }}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <h4>X-Ray Image</h4>
-                            <img src="{{ image_url }}" class="img-fluid rounded" alt="X-Ray Image">
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-12">
-                            <h4>Prediction Outcome</h4>
-                            {% if prediction == 'Positive' %}
-                            <span class="badge bg-danger result-badge">{{ disease_name }} Detected</span>
-                            {% else %}
-                            <span class="badge bg-success result-badge">No Abnormalities Detected</span>
-                            {% endif %}
-                            
-                            <!-- Added Confidence Score -->
-                            <div class="mt-3">
-                                <h5>Confidence Score: {{ confidence }}</h5>
-                                <div class="confidence-bar">
-                                    <div class="confidence-progress" style="width: {{ confidence.replace('%', '') }}%"></div>
-                                </div>
-                                <small class="text-light mt-2 d-block">Higher confidence indicates greater certainty in the prediction</small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <p class="text-warning">
-                                <strong>Disclaimer:</strong> This is an AI-assisted prediction. Always consult a healthcare professional for a definitive diagnosis.
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <a href="/" class="btn btn-primary">Return to Home</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="container main-content d-flex justify-content-center align-items-center min-vh-100">
+<div class="col-md-10">
+
+<div class="prediction-card text-center">
+
+<h2 class="mb-4">Prediction Results</h2>
+
+<!-- Patient + Image -->
+<div class="row mb-4">
+    <div class="col-md-6 text-start">
+        <h4>Patient Details</h4>
+        <p><strong>Name:</strong> {{ name }}</p>
+        <p><strong>Age:</strong> {{ age }}</p>
+        <p><strong>Gender:</strong> {{ gender }}</p>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="col-md-6">
+        <h4>X-Ray Image</h4>
+        <img src="{{ image_url }}" class="img-fluid rounded"/>
+    </div>
+</div>
+
+<!-- Prediction -->
+<h4>Prediction Outcome</h4>
+
+{% if prediction == 'Positive' %}
+<span class="badge bg-danger p-3">{{ disease_name }} Detected</span>
+{% else %}
+<span class="badge bg-success p-3">No Abnormalities Detected</span>
+{% endif %}
+
+<!-- Confidence -->
+<div class="mt-3">
+    <h5>Confidence: {{ confidence }}</h5>
+    <div class="confidence-bar">
+        <div class="confidence-progress" style="width: {{ confidence.replace('%','') }}%"></div>
+    </div>
+</div>
+
+<!-- 🔥 Severity Logic -->
+{% set conf = confidence.replace('%','')|float %}
+{% if conf > 85 %}
+    {% set severity = 'High' %}
+{% elif conf > 60 %}
+    {% set severity = 'Moderate' %}
+{% else %}
+    {% set severity = 'Low' %}
+{% endif %}
+
+<h5 class="mt-2">
+    Severity:
+    {% if severity == 'High' %}
+        <span class="badge bg-danger">High</span>
+    {% elif severity == 'Moderate' %}
+        <span class="badge bg-warning text-dark">Moderate</span>
+    {% else %}
+        <span class="badge bg-success">Low</span>
+    {% endif %}
+</h5>
+
+<!-- REPORT -->
+<div class="mt-4 text-start">
+
+<h3 class="text-center">🧾 AI Medical Report</h3>
+
+<h5 class="section-title">Summary</h5>
+<p>
+AI predicts 
+<strong>{% if prediction == 'Positive' %} {{ disease_name }} {% else %} No Disease {% endif %}</strong> 
+with <strong>{{ confidence }}</strong> confidence.
+</p>
+
+<!-- 🔷 DYNAMIC CONTENT -->
+
+{% if disease_name == 'COVID-19' %}
+
+<h5 class="section-title">Findings</h5>
+<ul>
+<li>Ground-glass opacities detected</li>
+<li>Possible viral infection</li>
+</ul>
+
+{% elif disease_name == 'PNEUMONIA' %}
+
+<h5 class="section-title">Findings</h5>
+<ul>
+<li>Lung inflammation detected</li>
+<li>Possible infection</li>
+</ul>
+
+{% else %}
+
+<h5 class="section-title">Findings</h5>
+<ul>
+<li>No abnormalities detected</li>
+</ul>
+
+{% endif %}
+
+<!-- 🔥 Severity-Based Suggestions -->
+<h5 class="section-title">Doctor Suggestions</h5>
+
+{% if disease_name == 'COVID-19' %}
+
+    {% if severity == 'High' %}
+    <ul>
+        <li>Immediate hospitalization</li>
+        <li>Oxygen monitoring</li>
+        <li>RT-PCR test</li>
+    </ul>
+    {% elif severity == 'Moderate' %}
+    <ul>
+        <li>Consult doctor soon</li>
+        <li>Monitor oxygen levels</li>
+    </ul>
+    {% else %}
+    <ul>
+        <li>Home isolation</li>
+        <li>Rest and hydration</li>
+    </ul>
+    {% endif %}
+
+{% elif disease_name == 'PNEUMONIA' %}
+
+    {% if severity == 'High' %}
+    <ul>
+        <li>Hospital admission required</li>
+        <li>Chest scan</li>
+    </ul>
+    {% elif severity == 'Moderate' %}
+    <ul>
+        <li>Doctor consultation</li>
+        <li>Medication required</li>
+    </ul>
+    {% else %}
+    <ul>
+        <li>Rest and fluids</li>
+    </ul>
+    {% endif %}
+
+{% else %}
+
+<ul>
+<li>Maintain healthy lifestyle</li>
+<li>Regular checkups</li>
+</ul>
+
+{% endif %}
+
+<!-- Disclaimer -->
+<p class="mt-3 text-warning">
+<strong>Disclaimer:</strong> AI-generated result. Consult doctor.
+</p>
+
+</div>
+
+<!-- Download -->
+<a href="/{{ report_path }}" class="btn btn-success mt-3" download>
+Download Report
+</a>
+
+<br><br>
+
+<a href="/" class="btn btn-primary">Return Home</a>
+
+</div>
+</div>
+</div>
+
 </body>
 </html>
